@@ -1,0 +1,586 @@
+<!DOCTYPE html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Fourm Project</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    /* clrs */
+    :root {
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-solid: #ffffff;
+      --card: rgba(255, 255, 255, 0.95);
+      --text: #000000;
+      --text-soft: #333333;
+      --text-soft2: #444444;
+      --line: #000000;
+      --nav-bg: #000000;
+      --nav-text: #ffffff;
+      --nav-hover-bg: #ffffff;
+      --nav-hover-text: #000000;
+      --bar-bg: #ffffff;
+      --bar-fill: #000000;
+    }
+
+    body.dark {
+      --panel: rgba(25, 25, 25, 0.9);
+      --panel-solid: #191919;
+      --card: rgba(30, 30, 30, 0.95);
+      --text: #f2f2f2;
+      --text-soft: #cccccc;
+      --text-soft2: #bbbbbb;
+      --line: #f2f2f2;
+      --nav-bg: #111111;
+      --nav-text: #f2f2f2;
+      --nav-hover-bg: #f2f2f2;
+      --nav-hover-text: #000000;
+      --bar-bg: #2a2a2a;
+      --bar-fill: #f2f2f2;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-image: url("Astana.gif"); /* astana background gif */
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      background-size: cover;
+      background-color: #ddd;
+      color: var(--text);
+      transition: color 0.2s;
+    }
+    body.dark { background-color: #111; }
+
+    /* top lf byttons */
+    .switches {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 100;
+      display: flex;
+      gap: 6px;
+    }
+
+    .switches button {
+      width: 44px;
+      height: 44px;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      background: var(--panel-solid);
+      color: var(--text);
+      border: 2px solid var(--line);
+      padding: 0;
+    }
+
+    .switches button:hover { opacity: 0.75; }
+
+    /* push content below the switches */
+    .header { margin-top: 70px !important; }
+
+    /* heads */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      padding: 30px;
+      background: var(--panel);
+      border: 3px solid var(--line);
+      margin: 15px;
+    }
+
+    .logo { width: 150px; height: auto; }
+
+    .header-text h1 {
+      font-size: 40px;
+      margin: 0;
+      font-weight: normal;
+      font-style: italic;
+    }
+
+    .header-text p {
+      font-family: monospace;
+      max-width: 350px;
+    }
+
+    /* nav */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--nav-bg);
+      margin: 15px;
+      border: 2px solid var(--line);
+    }
+
+    nav a {
+      display: block;
+      padding: 16px 24px;
+      color: var(--nav-text);
+      text-decoration: none;
+      background: var(--nav-bg);
+      border-right: 2px solid var(--nav-text);
+      transition: 0.2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: var(--nav-hover-bg);
+      color: var(--nav-hover-text);
+    }
+
+    /* sec heads */
+    .section-title {
+      text-align: center;
+      font-size: 30px;
+      padding: 15px;
+      background: var(--panel);
+      border: 3px solid var(--line);
+      margin: 30px 15px 15px;
+    }
+
+    /* Recent rev */
+    .reviews {
+      display: flex;
+      overflow-x: auto;
+      gap: 15px;
+      padding: 20px;
+      background: var(--panel);
+      border: 3px solid var(--line);
+      margin: 15px;
+    }
+
+    .review {
+      flex: 0 0 160px;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .review img {
+      width: 150px;
+      height: 220px;
+      object-fit: cover;
+      border: 2px solid var(--line);
+    }
+
+    .review p { margin: 10px 0; }
+    .stars { font-size: 20px; }
+
+    /* current reads */
+    .reading-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 20px;
+      margin: 15px;
+    }
+
+    .book-card {
+      background: var(--card);
+      border: 3px solid var(--line);
+      padding: 15px;
+    }
+
+    .book-top {
+      display: flex;
+      gap: 15px;
+      align-items: flex-start;
+    }
+
+    .book-cover {
+      width: 120px;
+      height: 180px;
+      object-fit: cover;
+      border: 2px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .book-info h2 { margin-top: 0; }
+    .author { color: var(--text-soft); font-size: 20px; }
+    .tagline { font-style: italic; color: var(--text-soft2); }
+    .reviewer a { color: var(--text); }
+    .description { margin-top: 20px; line-height: 1.6; }
+
+    /* pr bar */
+    .progress-section { margin-top: 25px; }
+
+    .progress-section label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    progress {
+      width: 100%;
+      height: 25px;
+      appearance: none;
+      border: 2px solid var(--line);
+      background: var(--bar-bg);
+    }
+    progress::-webkit-progress-bar { background: var(--bar-bg); }
+    progress::-webkit-progress-value { background: var(--bar-fill); }
+    progress::-moz-progress-bar { background: var(--bar-fill); }
+
+    /* foots */
+    footer {
+      text-align: center;
+      padding: 25px;
+      background: var(--panel-solid);
+      border: 3px solid var(--line);
+      margin: 15px;
+    }
+
+    /* small screens */
+    @media (max-width: 900px) {
+      .reading-container { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 500px) {
+      .header { flex-direction: column; text-align: center; }
+      .header-text h1 { font-size: 28px; }
+      .book-top { flex-direction: column; }
+      nav a { padding: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- switch lang + light/dark -->
+  <div class="switches">
+    <button id="langBtn" title="Language" aria-label="Language">🇰🇿</button>
+    <button id="themeBtn" title="Theme" aria-label="Theme">🌙</button>
+  </div>
+
+  <!-- header -->
+  <header class="header">
+
+    <!-- lg -->
+    <img src="FF.png" class="logo" alt="">
+
+    <div class="header-text">
+      <h1 data-kk="Кітап форумы жобасы">Book Fourm Project</h1>
+      <p data-kk="Оқу жобасы тәуелсіз жүргізіледі және әртүрлі жанрдағы кітаптарға шолулар ұсынады">
+        The Reading Project is independently run
+        to provide reviews of books from a variety
+        of genres
+      </p>
+    </div>
+
+  </header>
+
+  <!-- nav kz -->
+  <nav>
+    <a href="#home" class="active" data-kk="БАСТЫ БЕТ">HOME</a>
+    <a href="#reviews" data-kk="ШОЛУЛАР">REVIEWS</a>
+    <a href="#projects" data-kk="ЖОБАЛАР">PROJECTS</a>
+    <a href="#about" data-kk="ТУРАЛЫ">ABOUT</a>
+  </nav>
+
+  <!-- Recent reviews -->
+  <section id="reviews">
+
+    <h1 class="section-title" data-kk="▼ Соңғы шолулар">▼ Recent Reviews</h1>
+
+    <div class="reviews">
+
+      <div class="review">
+        <img src="firstman.jpg" alt="The First Man book cover">
+        <p data-date="2026-11-27"></p>
+        <div class="stars">7/10</div>
+      </div>
+
+      <div class="review">
+        <img src="murder.jpg" alt="Mystery book cover">
+        <p data-date="2026-11-01"></p>
+        <div class="stars">9/10</div>
+      </div>
+
+      <div class="review">
+        <img src="endofeverything.jpg" alt="The End of Everything book cover">
+        <p data-date="2026-11-16"></p>
+        <div class="stars">11/10</div>
+      </div>
+
+      <div class="review">
+        <img src="vegetarian.jpg" alt="The Vegetarian book cover">
+        <p data-date="2026-11-11"></p>
+        <div class="stars">6/10</div>
+      </div>
+
+      <div class="review">
+        <img src="occult.jpg" alt="Occult book cover">
+        <p data-date="2026-11-08"></p>
+        <div class="stars">-1/10</div>
+      </div>
+
+      <div class="review">
+        <img src="abc.jpg" alt="ABC Murders book cover">
+        <p data-date="2026-10-29"></p>
+        <div class="stars">100</div>
+      </div>
+
+      <div class="review">
+        <img src="PL.jpg" alt="Biography book cover">
+        <p data-date="2026-11-03"></p>
+        <div class="stars">???</div>
+      </div>
+
+      <div class="review">
+        <img src="blackbag.jpg" alt="Black Bag book cover">
+        <p data-date="2026-10-31"></p>
+        <div class="stars">1/10</div>
+      </div>
+
+      <div class="review">
+        <img src="tragedy.jpg" alt="Three Act Tragedy book cover">
+        <p data-date="2026-08-22"></p>
+        <div class="stars">1/0</div>
+      </div>
+
+      <div class="review">
+        <img src="grapes.jpg" alt="The Grapes of Wrath book cover">
+        <p data-date="2026-10-18"></p>
+        <div class="stars">0/0</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- cr reading -->
+  <section id="projects">
+
+    <h1 class="section-title" data-kk="▼ Қазір оқылып жатқан кітаптар">▼ Books Currently Being Read</h1>
+
+    <div class="reading-container">
+
+      <!-- book 1 -->
+      <article class="book-card">
+
+        <div class="book-top">
+          <img src="deathintheclouds.jpg" alt="Death in the Clouds" class="book-cover">
+
+          <div class="book-info">
+            <h2>Death in the Clouds</h2>
+            <p class="author">Agatha Christie</p>
+            <p class="tagline" data-kk="Эркюль Пуаро детективі">A Hercule Poirot Mystery</p>
+
+            <p class="reviewer">
+              <span data-kk="Шолушы">Reviewer</span>:
+              <a href="#">Toriaz</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="description">
+          <p data-kk="Әйел коммерциялық жолаушылар ұшағының тұйық кеңістігінде у жағылған жебеден қаза табады">
+            A woman is killed by a poisoned dart in the enclosed
+            confines of a commercial passenger plane
+          </p>
+
+          <p data-kk="Эркюль Пуаро 9-орыннан басқа ұшқан жолаушыларды бақылауға өте қолайлы жерде отырды. Оның оң жағында қарсысындағы ер адамға ғашық болған сұлу жас әйел отырды; алдыңғы 13-орында кокаинге тәуелділігін әрең жасырған графиня отырды; өтпелінің арғы жағында, 8-орында детектив жазушыны ашулы аралар мазалап жатты.">
+            From seat No 9, Hercule Poirot was ideally placed to
+            observe his fellow air passengers. Over to his right sat
+            a pretty young woman, clearly infatuated with the man
+            opposite; ahead, in seat No.13, sat a Countess with a
+            poorly-concealed cocaine habit; across the gangway in
+            seat No.8, a detective writer was being troubled by an
+            aggressive wasp.
+          </p>
+
+          <p data-kk="Ал Пуаро әлі білмеген нәрсе: оның артында, 2-орында әйелдің қимылсыз, жансыз денесі отыр еді.">
+            What Poirot did not yet realize was that behind him,
+            in seat No.2, sat the slumped, lifeless body of a woman.
+          </p>
+        </div>
+
+        <div class="progress-section">
+          <label data-kk="Оқу барысы">Reading Progress</label>
+          <progress value="5" max="100"></progress>
+          <p>5%</p>
+        </div>
+
+      </article>
+
+      <!-- book 2 -->
+      <article class="book-card">
+
+        <div class="book-top">
+          <img src="thestand.jpg" alt="The Stand" class="book-cover">
+
+          <div class="book-info">
+            <h2>The Stand</h2>
+            <p class="author">Stephen King</p>
+            <p class="tagline" data-kk="Вирус жойып жіберген әлемнің апокалипсистік көрінісі">
+              An apocalyptic vision of a world blasted by a virus
+            </p>
+
+            <p class="reviewer">
+              <span data-kk="Шолушы">Reviewer</span>:
+              <a href="#">Neptunes Bounty</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="description">
+          <p data-kk="Алдымен вирус келді, содан кейін түстер келді">
+            First came the virus, And then came the dreams
+          </p>
+
+          <p data-kk="Бір адам биологиялық сынақ нысанынан қашып шығады да, өзі білмей өлімші қаруды – мутацияға ұшыраған супер-тұмау штаммын алып жүреді. Ол бірнеше аптада әлем халқының 99 пайыздан астамын құртады. Тірі қалғандар қорқып, састып, көшбасшыға мұқтаж. Екі адам шығады: Боулдер қаласында (Колорадо) бейбіт қауым құруға шақыратын 108 жасар қайырымды Ана Эбигейл және «қара адам», өлімнің бас тартушысы, мәйіт үйінің әскербасы, зұлымдық ханзадасы Рэндалл Флэгг.">
+            A man escapes from a biological testing facility,
+            unknowingly carrying a deadly weapon a mutated strain
+            of super-flu that will wipe out over 99 percent of the
+            world's population within a few weeks. Those who remain
+            are scared, bewildered, and in need of a leader.
+            Two emerge - Mother Abagail, the benevolent
+            108-year-old woman who urges them to build a peaceful
+            community in Boulder, Colorado; and Randall Flagg,
+            the dark man the apostate of death, the warlord of
+            the charnel house and Prince of evil.
+          </p>
+
+          <p data-kk="Енді тірі қалғандар олардың арасынан таңдау жасап, бүкіл адамзаттың тағдырын шешуі керек.">
+            Now the survivors must choose between them - and
+            ultimately decide the fate of all humanity.
+          </p>
+        </div>
+
+      </article>
+
+      <!-- book 3 -->
+      <article class="book-card">
+
+        <div class="book-top">
+          <img src="prioryoforangetree.jpg" alt="The Priory of the Orange Tree" class="book-cover">
+
+          <div class="book-info">
+            <h2>The Priory of the Orange Tree</h2>
+            <p class="author">Samantha Shannon</p>
+            <p class="tagline" data-kk="Айдаһарлармен соғыс алдындағы әлем">
+              A world on the brink of war with dragons
+            </p>
+
+            <p class="reviewer">
+              <span data-kk="Шолушы">Reviewer</span>:
+              <a href="#">bikerbuddy</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="description">
+          <p data-kk="Беретнет үйі Инисті мың жыл билеп келеді. Тоғызыншы ханшайым Сабран әлі тұрмысқа шықпаған, патшалығын жойылудан қорғау үшін қыз тууы керек, бірақ қастандықшылар оның есігіне жақындап келеді. Эад Дюриан – сарайдағы бөгде адам. Ол ханымның күтушісі дәрежесіне көтерілгенімен, құпия сиқыршылар қоғамына адал. Эад Сабранды тыйым салынған сиқырмен құпия қорғап, оған көз-құлақ болып жүр.">
+            The House of Berethnet has ruled Inys for a thousand
+            years. Still unwed, Queen Sabran the Ninth must conceive
+            a daughter to protect her realm from destruction –
+            but assassins are getting closer to her door.
+            Ead Duryan is an outsider at court. Though she has
+            risen to the position of lady-in-waiting, she is loyal
+            to a hidden society of mages. Ead keeps a watchful
+            eye on sabra secretly protecting her with forbidden magic
+          </p>
+
+          <p data-kk="Қараңғы теңіздің арғы жағында Тане бүкіл өмірін айдаһар салт аттысы болуға арнады, бірақ өмірін астан-кестен ететін таңдау жасауға мәжбүр болады.">
+            Across the dark sea, Tane has trained all her life
+            to be a dragonrider but is forced to make a choice
+            that could see her life unravel
+          </p>
+
+          <p data-kk="Осы кезде бөлінген Шығыс пен Батыс келіссөзден бас тартады, ал хаос күштері ұйқысынан оянып келеді.">
+            Meanwhile, the divided East and West refuse to parley,
+            and forces of chaos are rising from their sleep
+          </p>
+        </div>
+
+        <div class="progress-section">
+          <label data-kk="Оқу барысы">Reading Progress</label>
+          <progress value="99.99" max="100"></progress>
+          <p data-kk="99.99% аяқталды">99.99% Complete</p>
+        </div>
+
+      </article>
+
+    </div>
+  </section>
+
+  <!-- about -->
+  <section id="about">
+    <h1 class="section-title" data-kk="▼ Туралы">▼ About</h1>
+
+    <div class="book-card" style="margin: 15px;">
+      <p data-kk="Book Fourm-ға қош келдіңіз! Бұл – тәуелсіз кітап шолулары, оқу жобалары және әртүрлі жанрдағы кітаптарды ашуға арналған орын.">
+        Welcome to Book Fourm A place for independent book
+        reviews, reading projects, and discovering books
+        from all kinds of genres.
+      </p>
+    </div>
+  </section>
+
+  <footer data-kk="Book Fourm жобасының достары">
+    Book Fourm Project Folks <!-- i need to rest really.-->
+  </footer>
+
+<script>
+  var MONTHS = {
+    en: ["january","february","march","april","may","june","july","august","september","october","november","december"],
+    kk: ["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"]
+  };
+
+  var lang = "en";
+  var dark = false;
+
+  //switcner
+  document.querySelectorAll("[data-kk]").forEach(function (el) {
+    el.setAttribute("data-en", el.innerHTML);
+  });
+
+  function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+
+    document.querySelectorAll("[data-kk]").forEach(function (el) {
+      el.innerHTML = el.getAttribute(l === "kk" ? "data-kk" : "data-en");
+    });
+
+    document.querySelectorAll("[data-date]").forEach(function (el) {
+      var p = el.getAttribute("data-date").split("-");
+      el.textContent = parseInt(p[3], 10) + " " + MONTHS[l][parseInt(p[1], 10) - 1] + " " + p[0];
+    });
+
+    // button shows the language you can switch
+    document.getElementById("langBtn").textContent = l === "en" ? "🇰🇿" : "ru";
+    try { localStorage.setItem("lang", l); } catch (e) {}
+  }
+
+  function setTheme(isDark) {
+    dark = isDark;
+    document.body.classList.toggle("dark", isDark);
+    // button shows switcher
+    document.getElementById("themeBtn").textContent = isDark ? "Dark" : "Light";
+    try { localStorage.setItem("dark", isDark ? "1" : "0"); } catch (e) {}
+  }
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    setLang(lang === "en" ? "kk" : "en");
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    setTheme(!dark);
+  });
+
+  // load saved choices
+  var savedLang = "en", savedDark = false;
+  try {
+    savedLang = localStorage.getItem("lang") || "en";
+    savedDark = localStorage.getItem("dark") === "1";
+  } catch (e) {}
+
+  setLang(savedLang);
+  setTheme(savedDark);
+</script>
+
+</body>
+</html>
